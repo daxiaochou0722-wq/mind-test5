@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>思维倾向问卷</title>
+<style>
+
+body{
+font-family:Arial;
+background:#f2f2f2;
+margin:0;
+padding:20px;
+}
+
+.container{
+max-width:750px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h1{
+text-align:center;
+}
+
+.question{
+margin-top:20px;
+padding-bottom:10px;
+border-bottom:1px solid #ddd;
+}
+
+label{
+display:block;
+padding:6px;
+}
+
+button{
+width:100%;
+padding:15px;
+margin-top:30px;
+font-size:18px;
+background:#2e7d32;
+color:white;
+border:none;
+border-radius:6px;
+}
+
+.result{
+margin-top:40px;
+padding:20px;
+background:#eef3ff;
+border-radius:8px;
+font-size:18px;
+}
+
+</style>
+</head>
+<body>
+<div class="container">
+<h1>思维倾向问卷</h1>
+<p>请根据你的真实感受选择最符合你的选项</p>
+<div id="questions"></div>
+<div id="result" class="result"></div>
+</div>
+<script>
+
+const questions = [
+
+"1 在他人面前表现得软弱是不可以忍受的",
+"2 我很难信任别人",
+"3 我经常怀疑别人的动机",
+"4 如果有必要我会利用别人",
+"5 我不太依赖别人",
+"6 我喜欢规则清晰",
+"7 如果别人对我不好我会记住",
+"8 我喜欢成为注意的中心",
+"9 我对事情的细节要求很高",
+"10 我觉得自己比很多人优秀",
+"11 我不喜欢事情混乱",
+"12 我更喜欢独处",
+"13 我觉得别人经常针对我",
+"14 我经常怀疑别人的意图",
+"15 我需要别人的支持",
+"16 我觉得自己很特别",
+"17 我对批评非常敏感",
+"18 我不喜欢独立做决定",
+"19 我喜欢事情完美",
+"20 如果被激怒我会反击",
+"21 我有时用消极方式表达不满",
+"22 我喜欢别人关注我",
+"23 我有时会违反规则",
+"24 我觉得别人可能伤害我",
+"25 我习惯和别人保持距离",
+"26 我喜欢被赞美",
+"27 我觉得自己值得特殊待遇",
+"28 我不太理解别人情感",
+"29 人际关系让我困惑",
+"30 我会反复检查事情",
+"31 我不喜欢依赖别人",
+"32 我不太在意社会规则",
+"33 我避免亲密关系",
+"34 我喜欢表现自己",
+"35 我可能利用别人达成目标",
+"36 我喜欢自己的世界",
+"37 我希望别人注意我",
+"38 我不太有罪恶感",
+"39 我害怕被拒绝",
+"40 我喜欢秩序",
+"41 我会间接表达愤怒",
+"42 我不太关心别人感受",
+"43 我避免亲密关系",
+"44 我需要别人陪伴",
+"45 我害怕失去支持",
+"46 我觉得自己很重要",
+"47 我可能拖延表达不满",
+"48 我容易怀疑别人",
+"49 我觉得别人可能伤害我",
+"50 我喜欢独立思考",
+"51 我不喜欢直接冲突",
+"52 我喜欢戏剧化表达",
+"53 我喜欢独处",
+"54 我喜欢被注意",
+"55 我希望别人喜欢我",
+"56 我不喜欢一个人",
+"57 我喜欢规则明确",
+"58 我觉得自己比别人更好",
+"59 我可能操纵别人",
+"60 我认为自己很特别",
+"61 我不太遵守规则",
+"62 我依赖重要的人",
+"63 我害怕被抛弃",
+"64 我的情绪变化很大",
+"65 我害怕被抛弃"
+
+];
+
+<button onclick="submitTest()">提交测试</button>
+
+const options = [
+{t:"完全认可",v:4},
+{t:"十分认可",v:3},
+{t:"比较认可",v:2},
+{t:"有点认可",v:1},
+{t:"完全不认可",v:0}
+];
+
+const scores = {
+
+avoidant:[1,2,5,31,33,39,43],
+dependent:[15,18,44,45,56,62,63],
+passive:[4,7,20,21,41,47,51],
+obsessive:[6,9,11,19,30,40,57],
+antisocial:[23,32,35,38,42,59,61],
+narcissistic:[10,16,26,27,46,58,60],
+histrionic:[8,22,34,37,52,54,55],
+schizoid:[12,25,28,29,36,50,53],
+paranoid:[3,13,14,17,24,48,49],
+borderline:[31,44,45,49,56,64,65]
+
+};
+
+const qDiv=document.getElementById("questions");
+
+questions.forEach((q,i)=>{
+
+let html=`<div class="question"><b>${q}</b>`;
+
+options.forEach(o=>{
+html+=`<label><input type="radio" name="q${i+1}" value="${o.v}"> ${o.t}</label>`;
+});
+
+html+="</div>";
+
+qDiv.innerHTML+=html;
+
+});
+
+function submitTest(){
+
+let answers={};
+
+for(let i=1;i<=65;i++){
+
+let v=document.querySelector(`input[name="q${i}"]:checked`);
+
+if(!v){
+alert("请完成全部题目");
+return;
+}
+
+answers[i]=parseInt(v.value);
+
+}
+
+let result={};
+
+for(let type in scores){
+result[type]=scores[type].reduce((sum,q)=>sum+answers[q],0);
+}
+
+let box=document.getElementById("result");
+
+box.innerHTML=`
+
+<h2>测试结果</h2>
+
+回避型：${result.avoidant}<br>
+依赖型：${result.dependent}<br>
+被动攻击型：${result.passive}<br>
+强迫型：${result.obsessive}<br>
+反社会型：${result.antisocial}<br>
+自恋型：${result.narcissistic}<br>
+表演型：${result.histrionic}<br>
+分裂样：${result.schizoid}<br>
+偏执型：${result.paranoid}<br>
+边缘型：${result.borderline}
+
+`;
+
+box.scrollIntoView({behavior:"smooth"});
+
+}
+
+</script>
+</body>
+</html>
+:::
